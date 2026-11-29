@@ -1027,3 +1027,10 @@ export type {
   InvitesListResponse,
   InviteListStatus,
 } from './resources/invites.js'
+
+export type {
+  NewsletterConfirmResult,
+  NewsletterPreference,
+  NewsletterSubscribeParams,
+  NewsletterSubscribeResult,
+} from './resources/newsletter.js'
