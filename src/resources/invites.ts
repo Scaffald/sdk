@@ -56,7 +56,15 @@ export interface CreateInvitesResponse {
   summary: { sent: number; ready: number; skipped: number; failed: number }
 }
 
-export type InviteListStatus = 'pending' | 'joined' | 'onboarded' | 'accepted' | 'declined' | 'expired'
+export type InviteListStatus =
+  | 'pending'
+  | 'joined'
+  | 'onboarded'
+  | 'accepted'
+  | 'declined'
+  | 'expired'
+  /** An email invite that didn't send; `failureReason` says why. */
+  | 'failed'
 
 export interface Invite {
   id: string
@@ -66,6 +74,8 @@ export interface Invite {
   email: string | null
   phone: string | null
   status: InviteListStatus
+  /** Set when `status` is `failed`. */
+  failureReason?: InviteFailReason | null
   createdAt: string
   emailSentAt: string | null
   emailOpenedAt: string | null
@@ -108,7 +118,10 @@ export class Invites extends Resource {
     return this.get<InviteLink>('/v1/invites/link')
   }
 
-  /** Who sent an invite code: first name and avatar only. Public. */
+  /**
+   * Who sent an invite code: first name and avatar only. Public. Throws on a
+   * 404 (no such invite) or a 410 (the invite has expired).
+   */
   async preview(code: string): Promise<InvitePreview> {
     return this.get<InvitePreview>(`/v1/invites/${encodeURIComponent(code)}/preview`)
   }
