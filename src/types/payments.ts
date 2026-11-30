@@ -66,6 +66,8 @@ export interface TransactionsListParams {
   organizationId?: string
   startDate?: string
   endDate?: string
+  /** Organisation name, user name, Stripe payment intent id or transaction id. */
+  search?: string
 }
 
 export interface TransactionExportResponse {

@@ -26,6 +26,7 @@ export class Payments extends Resource {
     if (params?.organizationId) query.organizationId = params.organizationId
     if (params?.startDate) query.startDate = params.startDate
     if (params?.endDate) query.endDate = params.endDate
+    if (params?.search) query.search = params.search
     return this.get<TransactionsListResponse>('/v1/payments/transactions', query)
   }
 
@@ -39,6 +40,7 @@ export class Payments extends Resource {
     if (params?.transactionType) query.transactionType = params.transactionType
     if (params?.startDate) query.startDate = params.startDate
     if (params?.endDate) query.endDate = params.endDate
+    if (params?.search) query.search = params.search
     return this.get<TransactionExportResponse>('/v1/payments/transactions/export', query)
   }
 
