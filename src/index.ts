@@ -746,6 +746,7 @@ export type {
   AdminMetrics,
   AdminAccessLogEntry,
   AdminListChecksParams,
+  AdminChecksSummary,
   AdminUpdateStatusParams,
   AdminUpdatePrivacyParams,
   AdminResolveDisputeParams,
