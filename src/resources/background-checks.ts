@@ -349,6 +349,19 @@ export interface AdminListChecksParams {
   offset?: number
 }
 
+/**
+ * Exact background-check queue figures (Scaffald/SaaS#1310), over every open
+ * check rather than one page of the list.
+ */
+export interface AdminChecksSummary {
+  openCount: number
+  overSlaCount: number
+  dueTodayCount: number
+  /** Median whole days in the current state across open checks; null if none. */
+  medianDaysOpen: number | null
+  asOf: string
+}
+
 export interface AdminUpdateStatusParams {
   status: string
   summary?: string | null
@@ -699,6 +712,13 @@ export class BackgroundChecks extends Resource {
       '/v1/background-checks/admin/checks',
       query
     )) as { data: AdminCheckSummary[] }
+    return response.data
+  }
+
+  async adminChecksSummary(): Promise<AdminChecksSummary> {
+    const response = (await this.get<{ data: AdminChecksSummary }>(
+      '/v1/background-checks/admin/checks/summary'
+    )) as { data: AdminChecksSummary }
     return response.data
   }
 
