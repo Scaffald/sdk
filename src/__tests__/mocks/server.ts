@@ -2979,6 +2979,8 @@ export const handlers = [
     // Return empty metrics for test_key_new
     if (apiKey === 'test_key_new') {
       return HttpResponse.json({
+        searches_run: 0,
+        profiles_viewed: 0,
         profile_views: 0,
         job_views: 0,
         applications_started: 0,
@@ -2993,6 +2995,8 @@ export const handlers = [
     }
 
     return HttpResponse.json({
+      searches_run: 67,
+      profiles_viewed: 42,
       profile_views: 42,
       job_views: 128,
       applications_started: 15,
@@ -5794,20 +5798,23 @@ export const handlers = [
     })
   }),
 
-  // GET /v1/notifications/unread-count - Get unread count (BEFORE :id)
-  http.get(`${BASE_URL}/v1/notifications/unread-count`, () => {
+  // GET /v1/notifications/unread-count - Get unread count (BEFORE :id).
+  // `audience` narrows to one app mode: 2 of the 5 are worker-only here.
+  http.get(`${BASE_URL}/v1/notifications/unread-count`, ({ request }) => {
+    const audience = new URL(request.url).searchParams.get('audience')
     return HttpResponse.json({
       data: {
-        unread_count: 5,
+        unread_count: audience === 'worker' ? 2 : audience === 'employer' ? 3 : 5,
       },
     })
   }),
 
   // POST /v1/notifications/read-all - Mark all as read (BEFORE :id)
-  http.post(`${BASE_URL}/v1/notifications/read-all`, () => {
+  http.post(`${BASE_URL}/v1/notifications/read-all`, ({ request }) => {
+    const audience = new URL(request.url).searchParams.get('audience')
     return HttpResponse.json({
       data: {
-        updated_count: 5,
+        updated_count: audience === 'worker' ? 2 : audience === 'employer' ? 3 : 5,
       },
     })
   }),

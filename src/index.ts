@@ -217,6 +217,8 @@ export type {
   NotificationsListResponse,
   NotificationResponse,
   UnreadCountResponse,
+  NotificationAudience,
+  NotificationAudienceParams,
   MarkAllAsReadResponse,
   DeleteAllResponse,
   QuietHours,

@@ -46,6 +46,18 @@ export interface NotificationResponse {
   data: Notification
 }
 
+/**
+ * The app mode a count or bulk update is scoped to. The inbox shows one mode at
+ * a time; a type that belongs only to the other mode is left out, and anything
+ * shared counts in both. Operational types are always left out.
+ */
+export type NotificationAudience = 'worker' | 'employer'
+
+export interface NotificationAudienceParams {
+  /** Omit for the mode-blind behaviour (every personal notification). */
+  audience?: NotificationAudience
+}
+
 export interface UnreadCountResponse {
   data: {
     unread_count: number
@@ -133,10 +145,11 @@ export class Notifications extends Resource {
   }
 
   /**
-   * Mark all unread notifications as read
+   * Mark all unread notifications as read. With `audience`, only what the inbox
+   * shows in that mode: the other mode's notifications stay unread.
    */
-  async markAllAsRead(): Promise<MarkAllAsReadResponse> {
-    return this.post<MarkAllAsReadResponse>('/v1/notifications/read-all')
+  async markAllAsRead(params?: NotificationAudienceParams): Promise<MarkAllAsReadResponse> {
+    return this.post<MarkAllAsReadResponse>(`/v1/notifications/read-all${audienceQuery(params)}`)
   }
 
   /**
@@ -168,9 +181,16 @@ export class Notifications extends Resource {
   }
 
   /**
-   * Get unread notification count
+   * Get unread notification count. With `audience`, the exact count the inbox
+   * shows in that mode.
    */
-  async getUnreadCount(): Promise<UnreadCountResponse> {
-    return super.get<UnreadCountResponse>('/v1/notifications/unread-count')
+  async getUnreadCount(params?: NotificationAudienceParams): Promise<UnreadCountResponse> {
+    return super.get<UnreadCountResponse>(
+      `/v1/notifications/unread-count${audienceQuery(params)}`
+    )
   }
+}
+
+function audienceQuery(params?: NotificationAudienceParams): string {
+  return params?.audience ? `?audience=${encodeURIComponent(params.audience)}` : ''
 }

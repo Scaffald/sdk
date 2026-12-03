@@ -151,6 +151,24 @@ describe('Notifications Resource', () => {
     })
   })
 
+  describe('audience (Scaffald/SaaS#1309)', () => {
+    it('sends audience on getUnreadCount', async () => {
+      const all = await client.notifications.getUnreadCount()
+      const worker = await client.notifications.getUnreadCount({ audience: 'worker' })
+      const employer = await client.notifications.getUnreadCount({ audience: 'employer' })
+
+      expect(all.data.unread_count).toBe(5)
+      expect(worker.data.unread_count).toBe(2)
+      expect(employer.data.unread_count).toBe(3)
+    })
+
+    it('sends audience on markAllAsRead', async () => {
+      const result = await client.notifications.markAllAsRead({ audience: 'worker' })
+
+      expect(result.data.updated_count).toBe(2)
+    })
+  })
+
   describe('getUnreadCount', () => {
     it('should get unread notification count', async () => {
       const result = await client.notifications.getUnreadCount()
