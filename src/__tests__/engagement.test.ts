@@ -276,6 +276,15 @@ describe('Engagement', () => {
       expect(result.total_events).toBeGreaterThanOrEqual(0)
     })
 
+    it('names whose action each count is, and mirrors the deprecated names (Scaffald/SaaS#1309)', async () => {
+      const result = await client.engagement.getMetrics()
+
+      expect(typeof result.searches_run).toBe('number')
+      expect(typeof result.profiles_viewed).toBe('number')
+      expect(result.searches).toBe(result.searches_run)
+      expect(result.profile_views).toBe(result.profiles_viewed)
+    })
+
     it('should support custom time range (days)', async () => {
       const result = await client.engagement.getMetrics({ days: 7 })
 

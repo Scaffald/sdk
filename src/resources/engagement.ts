@@ -41,13 +41,25 @@ export interface GetEngagementMetricsParams {
   days?: number
 }
 
+/**
+ * Counts of the caller's OWN activity: searches they ran, profiles and jobs
+ * they opened. Not exposure — how often the user was searched for or viewed
+ * lives in the analytics summary and profile-view analytics.
+ */
 export interface EngagementMetrics {
-  profile_views: number
+  /** Searches the user ran. */
+  searches_run: number
+  /** Profiles the user opened. */
+  profiles_viewed: number
+  /** Job postings the user opened. */
   job_views: number
   applications_started: number
   applications_completed: number
-  searches: number
   total_events: number
+  /** @deprecated Same value as `profiles_viewed`; the name read as views OF the user. */
+  profile_views: number
+  /** @deprecated Same value as `searches_run`; the name read as appearances in search. */
+  searches: number
 }
 
 export interface RecentActivityResponse {
