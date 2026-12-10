@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { Scaffald } from '../client.js'
-import type {
-  UpdatePreferencesParams,
-} from '../resources/notifications.js'
+import { NOTIFICATION_TYPES } from '../resources/notifications.js'
+import type { UpdatePreferencesParams } from '../resources/notifications.js'
+import { server } from './mocks/server.js'
 
 describe('Notifications Resource', () => {
   const client = new Scaffald({
@@ -26,10 +26,48 @@ describe('Notifications Resource', () => {
     })
 
     it('should filter by notification type', async () => {
-      const result = await client.notifications.list({ type: 'application_status' })
+      const result = await client.notifications.list({ type: 'app.status_changed' })
 
       expect(result.data).toBeDefined()
+      expect(result.data[0].type).toBe('app.status_changed')
       expect(result.pagination).toBeDefined()
+    })
+
+    it('sends scope on the query string, and leaves it off when not given', async () => {
+      const seen: string[] = []
+      const listen = ({ request }: { request: Request }) => {
+        const url = new URL(request.url)
+        if (url.pathname === '/v1/notifications') seen.push(url.search)
+      }
+      server.events.on('request:start', listen)
+      try {
+        // No cast: `scope` is a declared field of ListNotificationsParams.
+        await client.notifications.list({ scope: 'operations', limit: 100 })
+        await client.notifications.list({ limit: 100 })
+      } finally {
+        server.events.removeListener('request:start', listen)
+      }
+
+      expect(seen).toHaveLength(2)
+      expect(new URLSearchParams(seen[0]).get('scope')).toBe('operations')
+      expect(new URLSearchParams(seen[1]).has('scope')).toBe(false)
+    })
+  })
+
+  describe('NOTIFICATION_TYPES', () => {
+    it("lists the database enum's 52 values once each, without the five retired names", () => {
+      expect(NOTIFICATION_TYPES).toHaveLength(52)
+      expect(new Set(NOTIFICATION_TYPES).size).toBe(52)
+      for (const retired of [
+        'application_status',
+        'connection_request',
+        'message',
+        'job_match',
+        'system',
+      ]) {
+        expect(NOTIFICATION_TYPES as readonly string[]).not.toContain(retired)
+      }
+      expect(NOTIFICATION_TYPES).toContain('system.cron_failure')
     })
 
     it('should support pagination', async () => {

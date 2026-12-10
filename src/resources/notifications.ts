@@ -4,12 +4,78 @@ import { Resource } from './base'
 // Type Definitions
 // ============================================================================
 
-export type NotificationType =
-  | 'application_status'
-  | 'connection_request'
-  | 'message'
-  | 'job_match'
-  | 'system'
+/**
+ * Every value of the database's `core.notification_type` enum, in the
+ * database's own order. This is the list `GET /v1/notifications?type=` accepts
+ * and the only values a stored notification's `type` can hold.
+ *
+ * The api keeps its own copy (`functions/api/lib/db-enums.ts` in Scaffald/SaaS),
+ * checked against the generated database types. A migration that adds a value
+ * has to add it here too.
+ */
+export const NOTIFICATION_TYPES = [
+  'success',
+  'warning',
+  'info',
+  'job.match',
+  'app.submitted',
+  'app.status_changed',
+  'interview.scheduled',
+  'offer.extended',
+  'hiring.decision',
+  'team.invite',
+  'team.assigned',
+  'team.commented',
+  'team.role_changed',
+  'profile.viewed',
+  'profile.unlocked',
+  'review.new',
+  'review.reply',
+  'skill.endorse',
+  'acct.verify',
+  'acct.password_reset',
+  'payment.success',
+  'payment.failed',
+  'sub.renewal',
+  'bgcheck.completed',
+  'profile.reminder',
+  'reengage',
+  'feature.announcement',
+  'platform.update',
+  'message.received',
+  'system.cron_failure',
+  'profile.completion_reminder',
+  'application.status_stale',
+  'system.digest_daily',
+  'system.digest_weekly',
+  'inquiry.created',
+  'inquiry.sent',
+  'inquiry.comment_added',
+  'inquiry.section_accepted',
+  'inquiry.fully_accepted',
+  'inquiry.capability_answered',
+  'inquiry.updated',
+  'inquiry.reminder',
+  'connection.request',
+  'connection.accepted',
+  'community.post_comment',
+  'community.post_rating',
+  'community.reputation_change',
+  'community.new_follower',
+  'community.followed_user_post',
+  'community.karma_received',
+  'referral.joined',
+  'referral.onboarded',
+] as const
+
+export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
+
+/**
+ * Which half of a user's notifications a list returns. `personal` (the api's
+ * default) leaves out operational types such as `system.cron_failure`;
+ * `operations` returns only those.
+ */
+export type NotificationScope = 'personal' | 'operations'
 
 export interface Notification {
   id: string
@@ -28,6 +94,8 @@ export interface Notification {
 export interface ListNotificationsParams {
   read?: boolean
   type?: NotificationType
+  /** Defaults to `personal` on the server. */
+  scope?: NotificationScope
   page?: number
   limit?: number
 }
