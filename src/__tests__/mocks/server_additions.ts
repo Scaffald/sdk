@@ -337,7 +337,7 @@ export const notificationsHandlers = [
         {
           id: 'notif_1',
           user_id: 'user_1',
-          type: 'connection_request',
+          type: 'connection.request',
           severity: 'medium',
           title: 'New Connection Request',
           message: 'John Doe wants to connect',
@@ -348,7 +348,7 @@ export const notificationsHandlers = [
         {
           id: 'notif_2',
           user_id: 'user_1',
-          type: 'job_match',
+          type: 'job.match',
           severity: 'low',
           title: 'New Job Match',
           message: 'Software Engineer position matches your profile',
@@ -373,7 +373,7 @@ export const notificationsHandlers = [
     return HttpResponse.json({
       id,
       user_id: 'user_1',
-      type: 'connection_request',
+      type: 'connection.request',
       severity: 'medium',
       title: 'New Connection Request',
       message: 'John Doe wants to connect',
@@ -390,7 +390,7 @@ export const notificationsHandlers = [
     return HttpResponse.json({
       id,
       user_id: 'user_1',
-      type: 'connection_request',
+      type: 'connection.request',
       severity: 'medium',
       title: 'New Connection Request',
       message: 'John Doe wants to connect',

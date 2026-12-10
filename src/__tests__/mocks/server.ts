@@ -5745,7 +5745,7 @@ export const handlers = [
         {
           id: 'notif_123',
           user_id: 'user_123',
-          type: type || 'application_status',
+          type: type || 'app.status_changed',
           title: 'Application Updated',
           message: 'Your application status changed',
           read: read !== 'false',
@@ -6114,7 +6114,7 @@ export const handlers = [
         {
           id: 'notif_1',
           user_id: 'user_1',
-          type: 'connection_request',
+          type: 'connection.request',
           severity: 'medium',
           title: 'New Connection Request',
           message: 'John Doe wants to connect',
@@ -6125,7 +6125,7 @@ export const handlers = [
         {
           id: 'notif_2',
           user_id: 'user_1',
-          type: 'job_match',
+          type: 'job.match',
           severity: 'low',
           title: 'New Job Match',
           message: 'Software Engineer position matches your profile',
@@ -6150,7 +6150,7 @@ export const handlers = [
     return HttpResponse.json({
       id,
       user_id: 'user_1',
-      type: 'connection_request',
+      type: 'connection.request',
       severity: 'medium',
       title: 'New Connection Request',
       message: 'John Doe wants to connect',
@@ -6167,7 +6167,7 @@ export const handlers = [
     return HttpResponse.json({
       id,
       user_id: 'user_1',
-      type: 'connection_request',
+      type: 'connection.request',
       severity: 'medium',
       title: 'New Connection Request',
       message: 'John Doe wants to connect',

@@ -108,6 +108,7 @@ export type {
   UserSkillMT,
   GetUserSkillsMTResponse,
   AddSkillMTParams,
+  SkillProficiencyLevel,
   UpdateSkillMTParams,
   RemoveSkillMTParams,
   GetPrimaryIndustryResponse,
@@ -213,6 +214,7 @@ export type {
 export type {
   NotificationType,
   Notification,
+  NotificationScope,
   ListNotificationsParams,
   NotificationsListResponse,
   NotificationResponse,
@@ -227,6 +229,7 @@ export type {
   UpdatePreferencesParams,
   PreferencesResponse,
 } from './resources/notifications.js'
+export { NOTIFICATION_TYPES } from './resources/notifications.js'
 
 export type { Industry, IndustryListResponse } from './resources/industries.js'
 

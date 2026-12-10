@@ -1,6 +1,11 @@
 import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest'
 import { Scaffald } from '../client.js'
 import { server } from './mocks/server.js'
+import type {
+  AddSkillMTParams,
+  SkillProficiencyLevel,
+  UpdateSkillMTParams,
+} from '../resources/skills.js'
 import { http, HttpResponse } from 'msw'
 
 describe('Skills', () => {
@@ -388,6 +393,19 @@ describe('Skills', () => {
       })
 
       expect(result).toBeDefined()
+    })
+  })
+
+  describe('proficiencyLevel range', () => {
+    it('is typed 1–5: the api answers 400 for anything else', async () => {
+      const levels: SkillProficiencyLevel[] = [1, 2, 3, 4, 5]
+      expect(levels).toHaveLength(5)
+
+      // @ts-expect-error 6 is outside the range the api and the column accept
+      const tooHigh: AddSkillMTParams = { taxonomy: 'csi', skillId: 'x', proficiencyLevel: 6 }
+      // @ts-expect-error 0 is not offered: the scale starts at 1
+      const tooLow: UpdateSkillMTParams = { userSkillId: 'x', proficiencyLevel: 0 }
+      expect([tooHigh, tooLow]).toHaveLength(2)
     })
   })
 

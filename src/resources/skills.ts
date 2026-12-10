@@ -174,6 +174,7 @@ export interface UserSkillMT {
   skill_taxonomy: string
   csi_skill_id: string | null
   onet_occupation_id: string | null
+  /** 1–5 for anything saved through the api; the column itself allows 0–5. */
   proficiency_level: number
   years_experience: number | null
   verified: boolean
@@ -186,17 +187,23 @@ export interface GetUserSkillsMTResponse {
   skills: UserSkillMT[]
 }
 
+/**
+ * The proficiency a skill can be saved with: 1 (Beginner) to 5 (Expert), whole
+ * numbers only. The api answers 400 for anything else.
+ */
+export type SkillProficiencyLevel = 1 | 2 | 3 | 4 | 5
+
 export interface AddSkillMTParams {
   taxonomy: SkillTaxonomy
   skillId: string
-  proficiencyLevel: number
+  proficiencyLevel: SkillProficiencyLevel
   yearsExperience?: number
   notes?: string
 }
 
 export interface UpdateSkillMTParams {
   userSkillId: string
-  proficiencyLevel?: number
+  proficiencyLevel?: SkillProficiencyLevel
   yearsExperience?: number
   notes?: string
 }
