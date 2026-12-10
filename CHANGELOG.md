@@ -4,6 +4,12 @@ All notable changes to the Scaffald SDK will be documented in this file.
 
 For complete release history, see [GitHub Releases](https://github.com/Unicorn/UNI-Construct/releases).
 
+## Unreleased
+
+### Removed
+- `skills.addUserSkill`, `skills.updateUserSkill` and `skills.removeUserSkill`. The api never served a working route for them; use the multi-taxonomy methods (`addSkillMultiTaxonomy` and friends) instead.
+- `officeUsers.update`. Use `updateUserGeneral` and `updateUserEmployment`.
+
 ## [0.3.0] - 2026-02-12
 
 ### Added

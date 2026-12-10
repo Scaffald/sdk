@@ -16,26 +16,6 @@ export interface OfficeListUsersResponse {
   total: number
 }
 
-export interface OfficeUpdateUserParams {
-  profile?: {
-    first_name?: string
-    last_name?: string
-    display_name?: string
-    bio?: string
-  }
-  privateData?: {
-    email?: string
-    phone_number?: string
-    birth_date?: string
-    location?: string
-    employment_status?: string
-    job_search_status?: string
-    years_of_experience?: number
-    current_title?: string
-    current_employer?: string
-  }
-}
-
 export interface OfficeUserGeneral {
   first_name: string
   last_name: string
@@ -117,10 +97,6 @@ export class OfficeUsers extends Resource {
 
   async delete(id: string): Promise<{ success: boolean }> {
     return this.del<{ success: boolean }>(`/v1/office/users/${id}`)
-  }
-
-  async update(id: string, params: OfficeUpdateUserParams): Promise<{ success: boolean }> {
-    return this.patch<{ success: boolean }>(`/v1/office/users/${id}`, params)
   }
 
   async getUserGeneral(userId: string): Promise<OfficeUserGeneral> {
