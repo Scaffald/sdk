@@ -27,10 +27,12 @@ The type generation script can create types from the OpenAPI spec when needed.
 
 ## Type Generation Script
 
+> **What the spec covers:** the routes whose router declares them with `createRoute`. Staff-only routes (`/office`, `/admin`) and routers that have no schemas yet, such as OAuth, background checks and payments, work but are not listed, so there are no generated types for them.
+
 ### Quick Start
 
 ```bash
-# From the scaffald-sdk directory
+# From packages/sdk
 pnpm generate:types
 ```
 
@@ -53,7 +55,7 @@ cd /Users/clay/Development/UNI-Construct
 pnpm supa start
 
 # Generate types (from SDK directory)
-cd packages/scaffald-sdk
+cd packages/sdk
 pnpm generate:types
 ```
 
@@ -270,7 +272,7 @@ jobs:
 
       - name: Generate types
         run: |
-          cd packages/scaffald-sdk
+          cd packages/sdk
           pnpm generate:types
 
       - name: Check for differences
@@ -292,7 +294,7 @@ jobs:
 ```bash
 cd /Users/clay/Development/UNI-Construct
 pnpm supa start
-cd packages/scaffald-sdk
+cd packages/sdk
 pnpm generate:types
 ```
 

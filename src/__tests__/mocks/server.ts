@@ -1158,37 +1158,6 @@ export const handlers = [
     })
   }),
 
-  // POST /v1/profiles/skills - Add user skill
-  http.post(`${BASE_URL}/v1/profiles/skills`, async ({ request }) => {
-    const body = (await request.json()) as Record<string, any>
-    if (body.proficiency && (body.proficiency < 1 || body.proficiency > 5)) {
-      return HttpResponse.json({ error: 'Proficiency must be between 1 and 5' }, { status: 400 })
-    }
-    return HttpResponse.json({
-      success: true,
-    })
-  }),
-
-  // PATCH /v1/profiles/skills - Update user skill
-  http.patch(`${BASE_URL}/v1/profiles/skills`, async ({ request }) => {
-    const _body = (await request.json()) as Record<string, any>
-    return HttpResponse.json({
-      success: true,
-    })
-  }),
-
-  // DELETE /v1/profiles/skills/:skillId - Remove user skill
-  http.delete(`${BASE_URL}/v1/profiles/skills/:skillId`, ({ params }) => {
-    const { skillId } = params
-    // Don't check for 'undefined' string - let those pass (test uses wrong param name)
-    if (skillId === 'nonexistent') {
-      return HttpResponse.json({ error: 'Skill not found' }, { status: 404 })
-    }
-    return HttpResponse.json({
-      success: true,
-    })
-  }),
-
   // GET /v1/profiles/skills/multi-taxonomy - Get multi-taxonomy skills
   http.get(`${BASE_URL}/v1/profiles/skills/multi-taxonomy`, () => {
     return HttpResponse.json({

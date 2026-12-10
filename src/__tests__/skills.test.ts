@@ -297,62 +297,6 @@ describe('Skills', () => {
     })
   })
 
-  describe('addUserSkill()', () => {
-    it('should add a user skill', async () => {
-      const result = await client.skills.addUserSkill({
-        skillId: 'skill_new',
-        proficiency: 4,
-      })
-
-      expect(result).toBeDefined()
-    })
-
-    it('should validate proficiency level', async () => {
-      server.use(
-        http.post('*/v1/profiles/skills', () => {
-          return HttpResponse.json(
-            { error: 'Proficiency must be between 1 and 5' },
-            { status: 400 }
-          )
-        })
-      )
-
-      await expect(
-        client.skills.addUserSkill({ skillId: 'skill_1', proficiency: 10 })
-      ).rejects.toThrow()
-    })
-  })
-
-  describe('updateUserSkill()', () => {
-    it('should update a user skill', async () => {
-      const result = await client.skills.updateUserSkill({ skillId: 'user_skill_1',
-        proficiency: 5,
-      })
-
-      expect(result).toBeDefined()
-    })
-  })
-
-  describe('removeUserSkill()', () => {
-    it('should remove a user skill', async () => {
-      const result = await client.skills.removeUserSkill({ skillId: 'user_skill_1' })
-
-      expect(result).toBeDefined()
-    })
-
-    it('should handle nonexistent skill removal', async () => {
-      server.use(
-        http.delete('*/v1/profiles/skills/:id', () => {
-          return HttpResponse.json({ error: 'Skill not found' }, { status: 404 })
-        })
-      )
-
-      await expect(
-        client.skills.removeUserSkill({ skillId: 'nonexistent' })
-      ).rejects.toThrow()
-    })
-  })
-
   // ===== Multi-Taxonomy Skills =====
 
   describe('getUserSkillsMultiTaxonomy()', () => {

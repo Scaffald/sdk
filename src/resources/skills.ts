@@ -144,20 +144,6 @@ export interface GetUserSkillsResponse {
   allSkills: UserSkill[]
 }
 
-export interface AddUserSkillParams {
-  skillId: string
-  proficiency: number
-}
-
-export interface UpdateUserSkillParams {
-  skillId: string
-  proficiency?: number
-}
-
-export interface RemoveUserSkillParams {
-  skillId: string
-}
-
 // Multi-Taxonomy Types
 export type SkillTaxonomy = 'csi' | 'onet'
 
@@ -290,18 +276,6 @@ export class Skills extends Resource {
 
   async getUserSkills(): Promise<GetUserSkillsResponse> {
     return this.get<GetUserSkillsResponse>('/v1/profiles/skills')
-  }
-
-  async addUserSkill(params: AddUserSkillParams): Promise<SuccessResponse> {
-    return this.post<SuccessResponse>('/v1/profiles/skills', params)
-  }
-
-  async updateUserSkill(params: UpdateUserSkillParams): Promise<SuccessResponse> {
-    return this.patch<SuccessResponse>('/v1/profiles/skills', params)
-  }
-
-  async removeUserSkill(params: RemoveUserSkillParams): Promise<SuccessResponse> {
-    return this.del<SuccessResponse>(`/v1/profiles/skills/${params.skillId}`)
   }
 
   // Multi-Taxonomy Endpoints
