@@ -80,7 +80,12 @@ export interface CheckAuthorizationRequest {
   package: {
     display_name: string
     description: string | null
-    components: Array<{ display_name: string; description: string | null }>
+    components: Array<{
+      display_name: string
+      description: string | null
+      /** States where an employer may not use this check. */
+      restricted_states: string[]
+    }>
   } | null
   invited_at: string | null
   invite_expires_at: string | null
@@ -123,6 +128,11 @@ export interface DeclineCheckParams {
   share_reason?: boolean
   /** "I don't recognize this employer": also tells Scaffald staff. */
   report?: boolean
+  /**
+   * Not a decline: the package has a check that can't be used in these states.
+   * The employer is refunded and told to choose another package.
+   */
+  restricted_states?: CheckNoticeState[]
 }
 
 export interface RequestCheckResponse {
