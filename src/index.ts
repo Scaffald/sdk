@@ -727,6 +727,7 @@ export type {
   RequestCheckParams,
   EmployerCertification,
   CheckAuthorizationRequest,
+  CheckNoticeState,
   AuthorizeCheckParams,
   DeclineCheckParams,
   RequestCheckResponse,

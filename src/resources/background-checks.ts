@@ -62,11 +62,14 @@ export interface RequestCheckParams {
 export interface EmployerCertification {
   version: string
   body: string
-  /** False while the text is a placeholder. */
+  /** False until the text has been approved. */
   approved: boolean
   /** False where an employer cannot order yet; ordering answers 503. */
   ordering_open: boolean
 }
+
+/** States with a background-check notice of their own. */
+export type CheckNoticeState = 'CA' | 'MN' | 'NY' | 'OK'
 
 /** A worker's view of a check an employer ordered on them. */
 export interface CheckAuthorizationRequest {
@@ -83,7 +86,12 @@ export interface CheckAuthorizationRequest {
   invite_expires_at: string | null
   /** The text to read and sign. Null unless `state` is `open`. */
   wording: {
+    /** Agree to this before showing the rest. */
+    electronic_consent: string
+    /** Show this alone: no other text, links or notices with it. */
     disclosure: string
+    /** Show each one the worker says applies to them, one at a time. */
+    notices: Array<{ state: CheckNoticeState; name: string; body: string; version: string }>
     authorization: string
     version: string
     /** Send this back when signing. */
@@ -103,6 +111,10 @@ export interface AuthorizeCheckParams {
   signature: string
   /** `wording.content_hash` from `getAuthorization`. */
   content_hash: string
+  /** The states whose notices the worker was shown; empty when none apply. */
+  states: CheckNoticeState[]
+  /** The worker wants a copy of the report. */
+  report_copy: boolean
 }
 
 export interface DeclineCheckParams {
