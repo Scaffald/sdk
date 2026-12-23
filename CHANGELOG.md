@@ -9,6 +9,7 @@ For complete release history, see [GitHub Releases](https://github.com/Unicorn/U
 ### Added
 - `backgroundChecks.getAuthorization`, `authorize` and `decline`: a worker reads an employer's background check request, then signs or declines it.
 - `backgroundChecks.getCertification`, `organizationRemind` and `organizationCancel` for the employer who ordered it.
+- `CheckAuthorizationRequest.wording` carries `electronic_consent` and state `notices`; `AuthorizeCheckParams` requires `states` and `report_copy`.
 
 ### Changed
 - `RequestCheckParams.consent` is optional. An employer's order sends `certification` instead; the worker consents for themselves.

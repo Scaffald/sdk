@@ -30,7 +30,7 @@ describe('Background check authorization (Scaffald/SaaS#1377)', () => {
     )
     const { backgroundChecks } = client
     expect((await backgroundChecks.getAuthorization('bc_1')).state).toBe('open')
-    const signature = { signature: 'Ada Worker', content_hash: 'abc' }
+    const signature = { signature: 'Ada Worker', content_hash: 'abc', states: ['CA' as const], report_copy: true }
     expect((await backgroundChecks.authorize('bc_1', signature)).state).toBe('signed')
     expect((await backgroundChecks.decline('bc_1', { report: true })).state).toBe('declined')
     expect(sent).toEqual([signature, { report: true }])
