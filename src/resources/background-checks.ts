@@ -51,8 +51,66 @@ export interface RequestCheckParams {
   package_id: string
   tier: string
   paid_by: 'worker' | 'employer'
-  consent: ConsentDetails
+  /** Required when the worker orders and pays for their own check. */
+  consent?: ConsentDetails
+  /** Required when an employer orders: the worker consents for themselves. */
+  certification?: { accepted: true; version: string }
   metadata?: Record<string, any>
+}
+
+/** What an employer certifies when ordering a check. */
+export interface EmployerCertification {
+  version: string
+  body: string
+  /** False while the text is a placeholder. */
+  approved: boolean
+  /** False where an employer cannot order yet; ordering answers 503. */
+  ordering_open: boolean
+}
+
+/** A worker's view of a check an employer ordered on them. */
+export interface CheckAuthorizationRequest {
+  id: string
+  state: 'open' | 'signed' | 'declined' | 'ended' | 'cancelled'
+  employer_name: string | null
+  job_title: string | null
+  package: {
+    display_name: string
+    description: string | null
+    components: Array<{ display_name: string; description: string | null }>
+  } | null
+  invited_at: string | null
+  invite_expires_at: string | null
+  /** The text to read and sign. Null unless `state` is `open`. */
+  wording: {
+    disclosure: string
+    authorization: string
+    version: string
+    /** Send this back when signing. */
+    content_hash: string
+    approved: boolean
+  } | null
+  /** The worker's copy of what they signed. */
+  signed: {
+    signature: string
+    consented_at: string
+    consent_text: string
+    consent_version: string
+  } | null
+}
+
+export interface AuthorizeCheckParams {
+  signature: string
+  /** `wording.content_hash` from `getAuthorization`. */
+  content_hash: string
+}
+
+export interface DeclineCheckParams {
+  reason?: string
+  /** Pass the reason on to the employer. Default false. */
+  share_reason?: boolean
+  /** "I don't recognize this employer": also tells Scaffald staff. */
+  report?: boolean
 }
 
 export interface RequestCheckResponse {
@@ -492,6 +550,40 @@ export class BackgroundChecks extends Resource {
     return this.get<BackgroundCheck>(`/v1/background-checks/${checkId}`)
   }
 
+  // ===== The worker's answer to an employer's order =====
+
+  /** The request, and while it is open, the text to read and sign. */
+  async getAuthorization(checkId: string): Promise<CheckAuthorizationRequest> {
+    return this.get<CheckAuthorizationRequest>(`/v1/background-checks/${checkId}/authorization`)
+  }
+
+  /**
+   * Sign. A repeat returns the first signature. Rejects with 409 when the
+   * request is no longer open or the text changed (`code: 'wording_changed'`).
+   */
+  async authorize(
+    checkId: string,
+    params: AuthorizeCheckParams
+  ): Promise<CheckAuthorizationRequest> {
+    return this.post<CheckAuthorizationRequest>(
+      `/v1/background-checks/${checkId}/authorize`,
+      params
+    )
+  }
+
+  /** Decline. The employer is refunded in full. */
+  async decline(
+    checkId: string,
+    params: DeclineCheckParams = {}
+  ): Promise<CheckAuthorizationRequest> {
+    return this.post<CheckAuthorizationRequest>(`/v1/background-checks/${checkId}/decline`, params)
+  }
+
+  /** The text an employer certifies when ordering. */
+  async getCertification(): Promise<EmployerCertification> {
+    return this.get<EmployerCertification>('/v1/background-checks/certification')
+  }
+
   // ===== Document Management =====
 
   /**
@@ -630,6 +722,20 @@ export class BackgroundChecks extends Resource {
    */
   async organizationGet(organizationId: string, checkId: string): Promise<BackgroundCheck> {
     return this.get<BackgroundCheck>(`/v1/organizations/${organizationId}/background-checks/${checkId}`)
+  }
+
+  /** Remind the worker about an open invitation, at most once every 3 days. */
+  async organizationRemind(organizationId: string, checkId: string): Promise<BackgroundCheck> {
+    return this.post<BackgroundCheck>(
+      `/v1/organizations/${organizationId}/background-checks/${checkId}/remind`
+    )
+  }
+
+  /** Cancel an order the worker has not answered. It is refunded in full. */
+  async organizationCancel(organizationId: string, checkId: string): Promise<BackgroundCheck> {
+    return this.post<BackgroundCheck>(
+      `/v1/organizations/${organizationId}/background-checks/${checkId}/cancel`
+    )
   }
 
   // ===== Admin Catalog (office/platform role) =====

@@ -6,6 +6,13 @@ For complete release history, see [GitHub Releases](https://github.com/Unicorn/U
 
 ## Unreleased
 
+### Added
+- `backgroundChecks.getAuthorization`, `authorize` and `decline`: a worker reads an employer's background check request, then signs or declines it.
+- `backgroundChecks.getCertification`, `organizationRemind` and `organizationCancel` for the employer who ordered it.
+
+### Changed
+- `RequestCheckParams.consent` is optional. An employer's order sends `certification` instead; the worker consents for themselves.
+
 ### Removed
 - `skills.addUserSkill`, `skills.updateUserSkill` and `skills.removeUserSkill`. The api never served a working route for them; use the multi-taxonomy methods (`addSkillMultiTaxonomy` and friends) instead.
 - `officeUsers.update`. Use `updateUserGeneral` and `updateUserEmployment`.
