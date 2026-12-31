@@ -17,8 +17,12 @@ export interface ScaffaldConfig {
   /**
    * Supabase JWT token for authenticated users
    * This is automatically extracted from the Supabase session
+   *
+   * Pass a promise while the session is still being restored: requests wait
+   * for it, then go out with the token it resolves to, or without one if it
+   * resolves to undefined. A rejection counts as no token.
    */
-  supabaseToken?: string
+  supabaseToken?: string | Promise<string | undefined>
 
   /**
    * Supabase anon key. When set, the SDK sends it as an `apikey` request header
@@ -63,7 +67,7 @@ export interface ScaffaldConfigInternal
   extends Required<Omit<ScaffaldConfig, 'apiKey' | 'accessToken' | 'supabaseToken' | 'anonKey'>> {
   apiKey?: string
   accessToken?: string
-  supabaseToken?: string
+  supabaseToken?: string | Promise<string | undefined>
   anonKey?: string
 }
 

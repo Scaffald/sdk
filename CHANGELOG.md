@@ -10,6 +10,7 @@ For complete release history, see [GitHub Releases](https://github.com/Unicorn/U
 - `backgroundChecks.getAuthorization`, `authorize` and `decline`: a worker reads an employer's background check request, then signs or declines it.
 - `backgroundChecks.getCertification`, `organizationRemind` and `organizationCancel` for the employer who ordered it.
 - `CheckAuthorizationRequest.wording` carries `electronic_consent` and state `notices`; `AuthorizeCheckParams` requires `states` and `report_copy`.
+- `supabaseToken` accepts a promise: requests made while a session is being restored wait for its token instead of going out signed out.
 - `restricted_states` on a request's package components, and on `DeclineCheckParams` to end a request that can't be used in the worker's state.
 
 ### Changed
