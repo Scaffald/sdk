@@ -61,7 +61,13 @@ export class HttpClient {
     } else if (this.config.accessToken) {
       requestHeaders['Authorization'] = `Bearer ${this.config.accessToken}`
     } else if (this.config.supabaseToken) {
-      requestHeaders['Authorization'] = `Bearer ${this.config.supabaseToken}`
+      // Awaited before the timeout below starts: restoring a session is not
+      // part of the request.
+      const token =
+        typeof this.config.supabaseToken === 'string'
+          ? this.config.supabaseToken
+          : await this.config.supabaseToken.catch(() => undefined)
+      if (token) requestHeaders['Authorization'] = `Bearer ${token}`
     }
 
     // Supabase Kong (the gateway in front of /functions/v1/*) rejects any

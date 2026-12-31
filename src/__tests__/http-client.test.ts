@@ -41,6 +41,45 @@ describe('HTTP Client', () => {
       expect(jobs).toBeDefined()
     })
 
+    describe('with a token that is still loading', () => {
+      const captureAuth = () => {
+        const sent: Array<string | null> = []
+        server.use(
+          http.get('https://api.scaffald.com/v1/jobs', ({ request }) => {
+            sent.push(request.headers.get('authorization'))
+            return HttpResponse.json({ data: [] })
+          })
+        )
+        return sent
+      }
+
+      it('holds the request, then sends it once with the token', async () => {
+        const sent = captureAuth()
+        let restore: (token: string | undefined) => void = () => undefined
+        const loading = new Scaffald({
+          anonKey: 'anon',
+          supabaseToken: new Promise<string | undefined>((resolve) => {
+            restore = resolve
+          }),
+        })
+        const request = loading.jobs.list()
+        await new Promise((resolve) => setTimeout(resolve, 20))
+        expect(sent).toEqual([])
+        restore('jwt_token')
+        await request
+        expect(sent).toEqual(['Bearer jwt_token'])
+      })
+
+      it.each([
+        ['there is no session', () => Promise.resolve(undefined)],
+        ['restoring it fails', () => Promise.reject(new Error('storage'))],
+      ])('sends the request signed out when %s', async (_name, token) => {
+        const sent = captureAuth()
+        await new Scaffald({ anonKey: 'anon', supabaseToken: token() }).jobs.list()
+        expect(sent).toEqual([null])
+      })
+    })
+
     it('should accept anonKey alone (for public endpoints behind Supabase Kong)', async () => {
       const clientWithAnonKey = new Scaffald({
         anonKey: 'public_anon_key_123',
